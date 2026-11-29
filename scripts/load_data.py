@@ -56,8 +56,9 @@ def process_fincas():
         polygons.append( (id, Polygon(finca[0])) ) # [point_1, point_2, ...] : point_i es [long, lat]
 
     df_fincas = pd.DataFrame(polygons, columns=["id", "polygon"]) 
-    gpd_fincas = gpd.GeoDataFrame(df_fincas, geometry="polygon", crs=CRS)
-    export_shp(gpd_fincas, "fincas")
+    gfd_fincas = gpd.GeoDataFrame(df_fincas, geometry="polygon", crs=CRS)
+    gfd_fincas = gfd_fincas.to_crs(23029)
+    export_shp(gfd_fincas, "fincas")
 
 
 def cows_cleaning(df_cows: pd.DataFrame) -> pd.DataFrame:
@@ -135,7 +136,8 @@ def process_cows_data():
     df_cows[COWS_GEOM_COL] = geometry
 
     # Guardar resultado en su ``.shp`
-    gfd_cows = gpd.GeoDataFrame(df_cows)
+    gfd_cows = gpd.GeoDataFrame(df_cows, geometry="location")
+    gfd_cows = gfd_cows.to_crs(23029)
     export_shp(gfd_cows, "cows")
 
 

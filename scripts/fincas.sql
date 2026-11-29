@@ -34,5 +34,4 @@ WHERE id IN (
 )
 ;
 
-
 COMMIT;

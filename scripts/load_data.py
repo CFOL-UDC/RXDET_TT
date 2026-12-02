@@ -11,6 +11,7 @@ import shutil
 import geopandas as gpd
 import pandas as pd
 from shapely.geometry import Polygon
+from shapely.validation import make_valid
 
 
 hr = lambda n: print(f"{'-'*n}\n")
@@ -53,7 +54,7 @@ def process_fincas():
     fincas_polygons = fincas["features"][0]["geometry"]["coordinates"]
 
     for id, finca in enumerate(fincas_polygons):
-        polygons.append( (id, Polygon(finca[0])) ) # [point_1, point_2, ...] : point_i es [long, lat]
+        polygons.append( (id, make_valid(Polygon(finca[0]))) ) # [point_1, point_2, ...] : point_i es [long, lat]
 
     df_fincas = pd.DataFrame(polygons, columns=["id", "polygon"]) 
     gfd_fincas = gpd.GeoDataFrame(df_fincas, geometry="polygon", crs=CRS)

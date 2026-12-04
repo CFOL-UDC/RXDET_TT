@@ -1,5 +1,10 @@
-// Función implementada en el ejemplo para hacer llamadas a la API
+// Elegir el servior geoespacial
+var backend = "fastapi"; // {geoserver, fastapi}
+
+
+// Llamadas a FastAPI: Función implementada en el ejemplo de Tirso
 async function load_geom(type){
+
       // Definir entrypoint
       if (type == "in"){
         var url = "http://localhost:8000/geoms/cows_in";
@@ -8,16 +13,24 @@ async function load_geom(type){
         var url = "http://localhost:8000/geoms/cows_out";
       }
       else if (type == "rm_fp"){
-        var url = "http://localhost:8000/geoms/cows/remove_fp";
+        var url = "http://localhost:8000/geoms/cows_out/remove_fp";
       }
       else if (type == "fincas"){
         var url = "http://localhost:8000/geoms/fincas"
       }
-
       const response = await fetch(url)
       const my_geom = await response.json();
       return my_geom;
   }
+
+// Llamadas a GeoServer
+function geoserverLayer(layer){
+  return new L.tileLayer.wms('http://localhost:8080/geoserver/wms?', {
+        layers: `RXDET:${layer}`,
+        format: 'image/png',
+        transparent: true
+      });
+}
 
 
 // Cows out
@@ -63,41 +76,63 @@ async function main(){
   // 3) Botones especiales
   // Documentación para definir el parámetro `onclick` en JS:
   // https://www.geeksforgeeks.org/javascript/javascript-onclick-event/
-
-  // 3.1) Botón para "cows_in"
   const btn_dentro = document.getElementById("btn-dentro");
-  const cows_in = await load_geom("in")
-  var capaDentro = L.geoJSON(cows_in, {pointToLayer: marcadorDentro });
-  btn_dentro.addEventListener("click", function addCowsIn(){ 
+  const btn_fuera = document.getElementById("btn-fuera");
+  const btn_rm_fp = document.getElementById("btn-rm-fp");
+  const btn_eliminar = document.getElementById("btn-eliminar");
+
+  // Capas de acorder al backend
+  if (backend == "fastapi"){
+    // Cows in
+    const cows_in = await load_geom("in");
+    var capaDentro = L.geoJSON(cows_in, {pointToLayer: marcadorDentro });
+
+    // Cows out
+    const cows_out = await load_geom("out")
+    var capaFuera  = L.geoJSON(cows_out, { pointToLayer: marcadorFuera });
+
+    // Remove fp
+    const cows_rm_fp = await load_geom("rm_fp");
+    var capaRmFp = L.geoJSON(cows_rm_fp, { pointToLayer: marcadorFuera });
+
+    // Fincas
+    const fincas = await load_geom("fincas");
+    var capaFincas  = L.geoJSON(fincas);
+
+  } 
+  else if (backend == "geoserver") {
+    // Cows in
+      var capaDentro = geoserverLayer("cows_in");
+
+      // Cows out
+      var capaFuera = geoserverLayer("cows_out");
+
+      // Remove fp
+      var capaRmFp = geoserverLayer("cows_out_rm_fp")
+
+      // Fincas
+      var capaFincas = geoserverLayer("fincas")
+
+  }
+  
+  // Configurar acciones:
+  btn_dentro.addEventListener("click", function addCowsIn(){
                                           map.addLayer(capaDentro)});
 
-  // 3.2) Botón para "cows_out"
-  const btn_fuera = document.getElementById("btn-fuera");
-  const cows_out = await load_geom("out")
-  var capaFuera  = L.geoJSON(cows_out, { pointToLayer: marcadorFuera });
   btn_fuera.addEventListener("click", function addCowsIn(){ 
                                           map.addLayer(capaFuera)});
   
-  // 3.3) Botón para eliminar los falsos positivos
-  const btn_rm_fp = document.getElementById("btn-rm-fp");
-  const cows_rm_fp = await load_geom("rm_fp")
-  var capaRmFp = L.geoJSON(cows_rm_fp, { pointToLayer: marcadorFuera });
   btn_rm_fp.addEventListener("click", function removeFp(){
                                           map.removeLayer(capaFuera); 
                                           map.addLayer(capaRmFp);})
-  // 3.4) Botón para remover capas
-  const btn_eliminar = document.getElementById("btn-eliminar");
+  
   btn_eliminar.addEventListener("click", function eliminar(){
                                               map.removeLayer(capaDentro);
                                               map.removeLayer(capaFuera);
                                               map.removeLayer(capaRmFp);})                                        
-
-  // 4) Fincas (OPCIONAL: Solo para comprobar que vacas elimina el último filtro)
-  const fincas = await load_geom("fincas");
-  var capaFincas  = L.geoJSON(fincas);
+  
+  // OPCIONAL PARA VERIFICACIÓN                                
   map.addLayer(capaFincas);
-
-
 }
 
 main()

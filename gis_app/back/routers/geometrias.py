@@ -65,7 +65,8 @@ async def get_fincas():
 
 QUERY_FILTRO = """
 WITH in_or_out AS (
-	SELECT ogc_fid as id, devicename, the_geom, st_within(the_geom, (SELECT st_union(the_geom) FROM fincas)) AS dentro 
+	SELECT ogc_fid as id, devicename, the_geom, 
+        st_within(the_geom, (SELECT st_union(the_geom) FROM fincas)) AS dentro 
 	FROM cows_pos
 ),
 cows_out AS (
@@ -80,7 +81,7 @@ cows_out_dist AS (
 	a calcular las distancias una a una con las fincas y quedarse con el mínimo. Luego, para calcular la
 	distancia y obtener un resultado en metros se deben mantener en 23029.
 	*/
-	st_transform(the_geom, 4326), st_distance( the_geom, (SELECT st_union(the_geom) FROM fincas)  ) as dist
+    st_distance( the_geom, (SELECT st_union(the_geom) FROM fincas)  ) as dist
 	FROM cows_out
 )
 SELECT id, devicename, st_transform(the_geom, 4326) as the_geom
@@ -89,8 +90,7 @@ WHERE dist > 15 -- Conservar aquellos que están a más de 15m de una finca.
 ;
 """
 
-
-@router.get("/cows/remove_fp")
+@router.get("/cows_out/remove_fp")
 async def remove_fp():
     """
     Elimina los falsos positivos de los resultados que se obtienen con las

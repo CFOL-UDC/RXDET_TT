@@ -2,11 +2,18 @@
 async function load_geom(type){
       // Definir entrypoint
       if (type == "in"){
-        var url = "http://localhost:8000/geoms/cows/in";
+        var url = "http://localhost:8000/geoms/cows_in";
       }
       else if (type == "out"){
-        var url = "http://localhost:8000/geoms/cows/out";
+        var url = "http://localhost:8000/geoms/cows_out";
       }
+      else if (type == "rm_fp"){
+        var url = "http://localhost:8000/geoms/cows/remove_fp";
+      }
+      else if (type == "fincas"){
+        var url = "http://localhost:8000/geoms/fincas"
+      }
+
       const response = await fetch(url)
       const my_geom = await response.json();
       return my_geom;
@@ -70,12 +77,27 @@ async function main(){
   var capaFuera  = L.geoJSON(cows_out, { pointToLayer: marcadorFuera });
   btn_fuera.addEventListener("click", function addCowsIn(){ 
                                           map.addLayer(capaFuera)});
-
-  // 3.3) Botón para remover capas
+  
+  // 3.3) Botón para eliminar los falsos positivos
+  const btn_rm_fp = document.getElementById("btn-rm-fp");
+  const cows_rm_fp = await load_geom("rm_fp")
+  var capaRmFp = L.geoJSON(cows_rm_fp, { pointToLayer: marcadorFuera });
+  btn_rm_fp.addEventListener("click", function removeFp(){
+                                          map.removeLayer(capaFuera); 
+                                          map.addLayer(capaRmFp);})
+  // 3.4) Botón para remover capas
   const btn_eliminar = document.getElementById("btn-eliminar");
   btn_eliminar.addEventListener("click", function eliminar(){
                                               map.removeLayer(capaDentro);
-                                              map.removeLayer(capaFuera);})
+                                              map.removeLayer(capaFuera);
+                                              map.removeLayer(capaRmFp);})                                        
+
+  // 4) Fincas (OPCIONAL: Solo para comprobar que vacas elimina el último filtro)
+  const fincas = await load_geom("fincas");
+  var capaFincas  = L.geoJSON(fincas);
+  map.addLayer(capaFincas);
+
+
 }
 
 main()

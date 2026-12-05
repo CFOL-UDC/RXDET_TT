@@ -1,0 +1,82 @@
+var map = new L.Map('map'); 
+map.setView(new L.LatLng(43.253, -7.342), 16); 
+
+var miFondo = new L.TileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}');
+map.addLayer(miFondo);
+
+var urlDentro = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_dentro&outputFormat=application%2Fjson';
+var urlFuera = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_fuera&outputFormat=application%2Fjson';
+
+var estiloDentro = {
+  radius: 6,
+  fillColor: '#ffffff',
+  color: '#000000',
+  weight: 2,
+  opacity: 1,
+  fillOpacity: 0.95
+};
+
+function marcadorDentro(feature, latlng) {
+  return L.circleMarker(latlng, estiloDentro);
+}
+
+var estiloFuera = {
+  radius: 6,
+  fillColor: '#ffffff',
+  color: '#d92b2b',
+  weight: 2,
+  opacity: 1,
+  fillOpacity: 0.95
+};
+
+function marcadorFuera(feature, latlng) {
+  return L.circleMarker(latlng, estiloFuera);
+}
+
+var capaDentro = null;
+var capaFuera = null;
+
+function alternarCapa(capaActual, url, funcionMarcador, guardarCapa) {
+  if (capaActual && map.hasLayer(capaActual)) {
+    map.removeLayer(capaActual);
+    return;
+  }
+
+  if (capaActual) {
+    map.addLayer(capaActual);
+    return;
+  }
+
+  fetch(url)
+    .then(function (respuesta) {
+      return respuesta.json();
+    })
+    .then(function (datosGeoJSON) {
+      var nuevaCapa = L.geoJSON(datosGeoJSON, {
+        pointToLayer: funcionMarcador
+      });
+      guardarCapa(nuevaCapa);
+      map.addLayer(nuevaCapa);
+    });
+}
+
+document.getElementById('btn-dentro').addEventListener('click', function () {
+  alternarCapa(capaDentro, urlDentro, marcadorDentro, function (capa) {
+    capaDentro = capa;
+  });
+});
+
+document.getElementById('btn-fuera').addEventListener('click', function () {
+  alternarCapa(capaFuera, urlFuera, marcadorFuera, function (capa) {
+    capaFuera = capa;
+  });
+});
+
+document.getElementById('btn-eliminar').addEventListener('click', function () {
+  if (capaDentro && map.hasLayer(capaDentro)) {
+    map.removeLayer(capaDentro);
+  }
+  if (capaFuera && map.hasLayer(capaFuera)) {
+    map.removeLayer(capaFuera);
+  }
+});

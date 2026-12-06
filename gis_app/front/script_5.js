@@ -1,11 +1,14 @@
-var map = new L.Map('map'); 
+var map = new L.Map('map');
 map.setView(new L.LatLng(43.253, -7.342), 16); 
 
 var miFondo = new L.TileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}');
 map.addLayer(miFondo);
 
-var urlDentro = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_dentro&outputFormat=application%2Fjson';
-var urlFuera = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_fuera&outputFormat=application%2Fjson';
+var urlDentroGeoServer = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_dentro&outputFormat=application%2Fjson';
+var urlFueraGeoServer = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_fuera&outputFormat=application%2Fjson';
+
+var urlDentroServidorPropio = 'http://localhost:8000/geoms/cows_in';
+var urlFueraServidorPropio = 'http://localhost:8000/geoms/cows_out';
 
 var estiloDentro = {
   radius: 6,
@@ -36,17 +39,39 @@ function marcadorFuera(feature, latlng) {
 var capaDentro = null;
 var capaFuera = null;
 
+function obtenerServidorSeleccionado() {
+  var selector = document.getElementById('selector-servidor');
+  return selector.value;
+}
+
+function obtenerUrl(tipo) {
+  var servidor = obtenerServidorSeleccionado();
+
+  if (servidor === 'geoserver') {
+    if (tipo === 'dentro') return urlDentroGeoServer;
+    if (tipo === 'fuera') return urlFueraGeoServer;
+  }
+
+  if (servidor === 'fastapi') {
+    if (tipo === 'dentro') return urlDentroServidorPropio;
+    if (tipo === 'fuera') return urlFueraServidorPropio;
+  }
+}
+
 function alternarCapa(capaActual, url, funcionMarcador, guardarCapa) {
+  // Si ya está en el mapa, la ocultamos al volver a clicar
   if (capaActual && map.hasLayer(capaActual)) {
     map.removeLayer(capaActual);
     return;
   }
 
+  // Si ya se descargó antes, la mostramos sin volver a hacer fetch
   if (capaActual) {
     map.addLayer(capaActual);
     return;
   }
 
+  // Primera vez que se pulsa: pedimos el GeoJSON a GeoServer
   fetch(url)
     .then(function (respuesta) {
       return respuesta.json();
@@ -61,13 +86,13 @@ function alternarCapa(capaActual, url, funcionMarcador, guardarCapa) {
 }
 
 document.getElementById('btn-dentro').addEventListener('click', function () {
-  alternarCapa(capaDentro, urlDentro, marcadorDentro, function (capa) {
+  alternarCapa(capaDentro, obtenerUrl('dentro'), marcadorDentro, function (capa) {
     capaDentro = capa;
   });
 });
 
 document.getElementById('btn-fuera').addEventListener('click', function () {
-  alternarCapa(capaFuera, urlFuera, marcadorFuera, function (capa) {
+  alternarCapa(capaFuera, obtenerUrl('fuera'), marcadorFuera, function (capa) {
     capaFuera = capa;
   });
 });

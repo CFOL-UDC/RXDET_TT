@@ -17,6 +17,12 @@
   <div class="container-fluid">
     <div class="row vh-100">
       <div id="panel-consultas" class="col-auto">
+
+        <label for="selector-servidor" class="form-label">Servidor de datos</label>
+        <select id="selector-servidor" class="form-select mb-3">
+          <option value="geoserver" selected>GeoServer</option>
+          <option value="fastapi">Servidor propio (FastAPI)</option>
+        </select>
         <!---<button type="button" class="btn" id="btn-dentro">Vacas dentro</button> --->
         <!--- <button type="button" class="btn" id="btn-fuera">Vacas fuera</button> --->
         <button type="button" class="btn btn-vacas mb-3 w-100" id="btn-dentro">Vacas dentro</button>

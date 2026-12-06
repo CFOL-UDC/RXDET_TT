@@ -4,10 +4,14 @@ map.setView(new L.LatLng(43.253, -7.342), 16);
 var miFondo = new L.TileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}');
 map.addLayer(miFondo);
 
-var urlDentro = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_dentro&outputFormat=application%2Fjson';
-var urlFuera = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_fuera&outputFormat=application%2Fjson';
-var urlFueraMargen = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_fuera_margen&outputFormat=application%2Fjson';
-//var urlFueraMargenServidorPropio = 'http://localhost:8000/geoms/cows_out/remove_fp';
+var urlDentroGeoServer = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_dentro&outputFormat=application%2Fjson';
+var urlFueraGeoServer = 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_fuera&outputFormat=application%2Fjson';
+var urlFueraMargenGeoServer= 'http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_fuera_margen&outputFormat=application%2Fjson';
+
+var urlDentroServidorPropio = "http://localhost:8000/geoms/cows_in";
+var urlFueraServidorPropio = "http://localhost:8000/geoms/cows_out";
+var urlFueraMargenServidorPropio = 'http://localhost:8000/geoms/cows_out/remove_fp';
+
 
 var iconoVacaNegra = L.icon({
   iconUrl: 'img_vacas/vaca_negra.png',
@@ -58,6 +62,27 @@ var capaDentro = null;
 var capaFuera = null;
 var capaFueraMargen = null;
 
+function obtenerServidorSeleccionado() {
+  var selector = document.getElementById('selector-servidor');
+  return selector.value;
+}
+
+function obtenerUrl(tipo) {
+  var servidor = obtenerServidorSeleccionado();
+
+  if (servidor === 'geoserver') {
+    if (tipo === 'dentro') return urlDentroGeoServer;
+    if (tipo === 'fuera') return urlFueraGeoServer;
+    if (tipo === 'fueraMargen') return urlFueraMargenGeoServer;
+  }
+
+  if (servidor === 'fastapi') {
+    if (tipo === 'dentro') return urlDentroServidorPropio;
+    if (tipo === 'fuera') return urlFueraServidorPropio;
+    if (tipo === 'fueraMargen') return urlFueraMargenServidorPropio;
+  }
+}
+
 function alternarCapa(capaActual, url, guardarCapa) {
   if (capaActual && map.hasLayer(capaActual)) {
     map.removeLayer(capaActual);
@@ -88,7 +113,7 @@ function alternarCapa(capaActual, url, guardarCapa) {
 }
 
 document.getElementById('btn-dentro').addEventListener('click', function () {
-  alternarCapa(capaDentro, urlDentro, function (capa) {
+  alternarCapa(capaDentro, obtenerUrl('dentro'), function (capa) {
     capaDentro = capa;
   });
 });
@@ -97,7 +122,7 @@ document.getElementById('btn-fuera').addEventListener('click', function () {
   if (capaFueraMargen && map.hasLayer(capaFueraMargen)) {
     map.removeLayer(capaFueraMargen);
   }
-  alternarCapa(capaFuera, urlFuera, function (capa) {
+  alternarCapa(capaFuera, obtenerUrl('fuera'), function (capa) {
     capaFuera = capa;
   });
 });
@@ -106,8 +131,7 @@ document.getElementById('btn-fuera-margen').addEventListener('click', function (
   if (capaFuera && map.hasLayer(capaFuera)) {
     map.removeLayer(capaFuera);
   }
-
-  alternarCapa(capaFueraMargen, urlFueraMargen, function (capa) {
+  alternarCapa(capaFueraMargen, obtenerUrl('fueraMargen'), function (capa) {
     capaFueraMargen = capa;
   });
 });

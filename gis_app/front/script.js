@@ -104,8 +104,10 @@ async function load_geom(type, estilo){
     const response = await fetch(url)
     const my_geom = await response.json();
     const layer = L.geoJSON(my_geom, {pointToLayer: estilo, onEachFeature: popupVacas})
-
-    return layer;
+    // Clustering: Visualización poco engorrosa y carga más rápida
+    var clusterLayer = L.markerClusterGroup();
+    clusterLayer.addLayer(layer);
+    return clusterLayer; // SIn clustering: Devolver `layer` directamente
 }
 
 

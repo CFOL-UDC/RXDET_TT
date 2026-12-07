@@ -79,7 +79,7 @@ function marcadorVaca(feature, latlng) {
 // Entrypoints según el servidor geoespacial
 const ENTRYPOINTS = {
   "geoserver": {
-      "in": "http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_dentro&outputFormat=application%2Fjson&maxFeatures=50",
+      "in": "http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_dentro&outputFormat=application%2Fjson",
       "out": "http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_fuera&outputFormat=application%2Fjson",
       "outMargen": "http://localhost:8080/geoserver/RXDET/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=RXDET%3Avacas_fuera_margen&outputFormat=application%2Fjson"
   },
@@ -91,7 +91,7 @@ const ENTRYPOINTS = {
 }
 
 function popupVacas(feature, capa) {
-  var nombre = feature.properties.deviceName;
+  var nombre = feature.properties.devicename;
   capa.bindPopup(String(nombre));
 }
 

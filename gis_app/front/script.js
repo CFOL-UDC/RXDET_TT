@@ -142,8 +142,19 @@ async function load_layers(map){
 async function main(){
   // 1) Creción de mapa y carga de datos de las capas
   var map = new L.Map("map");
-  map.setView(new L.LatLng(43.2523, -7.30), 13);
-  map.addLayer(myLayer);
+
+  // Mapa de Fontán
+  map.setView(new L.LatLng(43.253, -7.342), 16);
+
+  const fontan = L.esri.dynamicMapLayer({
+    url: 'https://ideg.xunta.gal/servizos/rest/services/MapasBase/Fontan/MapServer',
+    format: 'jpg',          // o 'png32' si necesitas transparencia
+    attribution: 'Mapa de Fontán · IDE Galicia (Xunta de Galicia)'
+  });
+
+  L.control.layers({ 'OpenStreetMap': myLayer, 'Mapa de Fontán': fontan }).addTo(map)
+  // map.addLayer(myLayer);
+
 
   // 2) Botones especiales
   document.getElementById("btn-dentro").addEventListener("click", function addCowsIn(){

@@ -59,7 +59,7 @@ function marcadorDentro(feature, latlng) {
 }
 
 function marcadorVaca(feature, latlng) {
-  var nombre = feature.properties.devicename;
+  var nombre = feature.properties.devicename || feature.properties.deviceName;
   var primeraLetra = nombre.charAt(0).toUpperCase();
   var iconoElegido;
 
@@ -91,7 +91,7 @@ const ENTRYPOINTS = {
 }
 
 function popupVacas(feature, capa) {
-  var nombre = feature.properties.devicename;
+  var nombre = feature.properties.devicename || feature.properties.deviceName;;
   capa.bindPopup(String(nombre));
 }
 
@@ -112,6 +112,11 @@ async function load_geom(type, estilo){
 
 
 async function load_layers(map){
+  // Guardar qué capas estaban visibles antes de limpiar
+  var estabaDentro = Boolean(capaDentro && map.hasLayer(capaDentro));
+  var estabaFuera = Boolean(capaFuera && map.hasLayer(capaFuera));
+  var estabaRmFp = Boolean(capaRmFp && map.hasLayer(capaRmFp));
+
   // Borrar las capas de datos tras el cambio de servidor o cuando se carga el mapa por primera vez
   map.eachLayer(
     function remove_layer(layer){
@@ -135,6 +140,11 @@ async function load_layers(map){
     capaFuera = await load_geom("out", marcadorVaca);
     capaRmFp = await load_geom("outMargen", marcadorVaca);
   }
+
+  // Volver a mostrar las capas que ya estaban activas
+  if (estabaDentro && capaDentro) map.addLayer(capaDentro);
+  if (estabaFuera && capaFuera) map.addLayer(capaFuera);
+  if (estabaRmFp && capaRmFp) map.addLayer(capaRmFp);
   
 }
 
@@ -156,21 +166,42 @@ async function main(){
   // map.addLayer(myLayer);
 
 
-  // 2) Botones especiales
-  document.getElementById("btn-dentro").addEventListener("click", function addCowsIn(){
-                                                                    map.addLayer(capaDentro)});
+  // 2) Botones especiales: a
+    document.getElementById("btn-dentro").addEventListener("click", function addCowsIn() {
+    if (capaDentro && map.hasLayer(capaDentro)) {
+      map.removeLayer(capaDentro);
+    } else if (capaDentro) {
+      map.addLayer(capaDentro);
+    }
+  });
 
-  document.getElementById("btn-fuera").addEventListener("click", function addCowsIn(){ 
-                                                                    map.addLayer(capaFuera)});
+  document.getElementById("btn-fuera").addEventListener("click", function addCowsOut() {
+    if (capaRmFp && map.hasLayer(capaRmFp)) {
+      map.removeLayer(capaRmFp);
+    }
+    if (capaFuera && map.hasLayer(capaFuera)) {
+      map.removeLayer(capaFuera);
+    } else if (capaFuera) {
+      map.addLayer(capaFuera);
+    }
+  });
 
-  document.getElementById("btn-fuera-margen").addEventListener("click", function removeFp(){
-                                                                          map.removeLayer(capaFuera); 
-                                                                          map.addLayer(capaRmFp);})
+  document.getElementById("btn-fuera-margen").addEventListener("click", function removeFp() {
+    if (capaFuera && map.hasLayer(capaFuera)) {
+      map.removeLayer(capaFuera);
+    }
+    if (capaRmFp && map.hasLayer(capaRmFp)) {
+      map.removeLayer(capaRmFp);
+    } else if (capaRmFp) {
+      map.addLayer(capaRmFp);
+    }
+  });
 
-  document.getElementById("btn-eliminar").addEventListener("click", function eliminar(){
-                                                                      map.removeLayer(capaDentro);
-                                                                      map.removeLayer(capaFuera);
-                                                                      map.removeLayer(capaRmFp);})
+  document.getElementById("btn-eliminar").addEventListener("click", function eliminar() {
+    if (capaDentro && map.hasLayer(capaDentro)) map.removeLayer(capaDentro);
+    if (capaFuera && map.hasLayer(capaFuera)) map.removeLayer(capaFuera);
+    if (capaRmFp && map.hasLayer(capaRmFp)) map.removeLayer(capaRmFp);
+  });
   
   // 3) Carga de datos por primera vez
   await load_layers(map);

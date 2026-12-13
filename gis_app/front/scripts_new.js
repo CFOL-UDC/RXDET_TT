@@ -176,12 +176,12 @@ async function main(){
   // Mapa de Fontán
   map.setView(new L.LatLng(43.253, -7.342), 16);
 
-  // const fontan = L.tileLayer('fontan_tiles/{z}/{x}/{y}.png', {
-  //   minZoom: 13,
-  //   maxNativeZoom: 17,   // a partir de aquí Leaflet amplía la tesela 17
-  //   maxZoom: 19,
-  //   attribution: 'Mapa de Fontán · IDE Galicia (Xunta de Galicia)'
-  // });
+  const fontan = L.tileLayer.wms('https://ideg.xunta.gal/servizos/services/Raster/Fontan/MapServer/WMSServer', {
+    layers: '0',
+    format: 'image/png',
+    version: '1.3.0',
+    attribution: 'Mapa de Fontán · IDE Galicia (Xunta de Galicia)'
+  });
 
   map.addLayer(myLayer); // Tile principal
 
